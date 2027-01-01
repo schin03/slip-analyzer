@@ -5,6 +5,7 @@ All notable changes are documented here. Format based on [Keep a Changelog](http
 ## [Unreleased]
 
 ### Added
+- Projection model for points, rebounds, assists, threes and PRA, with a walk-forward backtest ([results](docs/backtest.md)).
 - Tables for teams, games, players and player game stats, with a re-runnable hoopR ingest command.
 - Hosted Supabase setup recorded in ADR-0005.
 - GitHub Actions CI: backend (ruff, Alembic migrations, pytest against a Postgres service) and frontend (lint, build) jobs.
