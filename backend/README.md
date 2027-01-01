@@ -18,5 +18,7 @@ Then open http://127.0.0.1:8000/health and http://127.0.0.1:8000/docs.
 - `app/api/`: HTTP routes
 - `app/db.py`: database engine and table models
 - `app/data/`: stats ingestion (`uv run python -m app.data.ingest`)
+- `app/analytics/`: projection model and backtest (`uv run python -m app.analytics.backtest`,
+  add `--tune` to search the settings again). Results: [docs/backtest.md](../docs/backtest.md)
 - `app/providers/`: odds data behind the `OddsProvider` interface (mock for now)
 - `tests/`: pytest tests

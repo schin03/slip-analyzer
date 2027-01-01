@@ -11,8 +11,8 @@ Revised 2026-12-31 for typed Bet365 lines. Thresholds and adjustments are drafts
 3. Start with points, then rebounds, assists, threes and PRA. PRA is modelled from per-game totals, because the three stats are not independent.
 4. Games the player did not play are missing values, never zeros.
 5. Lines: "X+" is treated as over X - 0.5. Whole-number over/under lines can push, and expected value must allow for it.
-6. Capped, explainable adjustments: home/away, rest, minutes trend, opponent defense, and a manual "questionable or out" flag. Each appears in the rationale.
-7. Implied probability = 1 / decimal odds. **Edge = estimated probability - implied probability**, which works for one-sided "X+" lines. It includes the bookmaker margin, so it is conservative. Where both sides are entered, the margin-free probability can also be shown.
+6. Adjustments must be capped, explainable and shown to help in the backtest. Recency weighting covers the minutes trend. Home/away, back-to-backs and opponent defense were tried and left out ([backtest](../backtest.md)). The manual "questionable or out" flag remains.
+7. Lowest odds worth taking = 1 / (estimated probability - 0.04). Implied probability = 1 / decimal odds. **Edge = estimated probability - implied probability**, which works for one-sided "X+" lines. It includes the bookmaker margin, so it is conservative. Where both sides are entered, the margin-free probability can also be shown.
 8. Draft filter: edge >= 4 points, odds >= 1.40, >= 15 games, >= 20 mpg, not flagged. The UI says why a pick was hidden.
 9. Parlays: legs from different games multiply (probability and odds). Legs from the same game are rejected for now because they are correlated.
 10. Every rated line is saved with line, odds, model version, rationale and time before the game, then graded after it.
