@@ -3,7 +3,7 @@
 
 An open-source, **analysis and education** tool for exploring NBA player props and game lines. It surfaces statistical "leans" with transparent, human-readable reasoning, and shows how pairing two picks changes payout, probability, and risk.
 
-> **Status:** Sprint 0 (project skeleton): backend, mock odds provider, database baseline, frontend skeleton, and CI are done; data-source research and deployment are next. No product features yet. See [`docs/sprints/`](docs/sprints/) and the [GitHub Project board](../../projects).
+> **Status:** Sprint 0 (project skeleton): backend, mock odds provider, database baseline, frontend skeleton, and CI are done; data sources are chosen; stats ingestion and a first points model are next. No product features yet. See [`docs/sprints/`](docs/sprints/) and the [GitHub Project board](../../projects).
 ## Disclaimer (please read)
 
 - This project is for **informational and educational purposes only**. It is **not gambling advice**.
@@ -19,18 +19,19 @@ An open-source, **analysis and education** tool for exploring NBA player props a
 | Frontend | Vite + React + TypeScript + Tailwind | Simple, fast; skills transfer to React Native later |
 | Backend | Python 3.12 + FastAPI | Typed, auto-generated OpenAPI docs |
 | Database | PostgreSQL (Docker locally) | Good for time-series odds snapshots; auth-ready later |
-| Odds data | The Odds API (free tier) behind a provider interface | Swappable; Bet365 availability still being verified |
-| Analytics | Transparent rules-based scoring | ML deferred until the rules version is measurable |
+| Odds data | Bet365 lines typed in by the user | No free, licensed Bet365 feed was found |
+| Player stats | hoopR season files (ESPN-sourced) | Free and updated during the season |
+| Analytics | Transparent statistical projection | ML only if it beats this baseline |
 
 Decisions are recorded in [`docs/adr/`](docs/adr/).
 
 ## Architecture (planned)
 
 ```
-React dashboard  -->  FastAPI  -->  analytics (rules engine)
-                          |              |
-                          v              v
-                    PostgreSQL  <--  OddsProvider interface --> Mock | The Odds API | (future)
+Typed Bet365 line --> React dashboard --> FastAPI --> analytics (projection model)
+                                                              |
+                                                              v
+                              hoopR season files --> ingest --> PostgreSQL
 ```
 
 The backend never exposes a raw provider feed; it serves derived analysis only. Provider credentials live only in backend environment variables.
@@ -97,6 +98,10 @@ Dependabot opens weekly dependency-update PRs, which run the same checks.
 ## Contributing workflow
 
 Work is tracked in GitHub Issues, grouped by milestone, with short sprints. Changes go through pull requests using [conventional commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `chore:`, `test:`, `refactor:`).
+
+## Data credit
+
+Player statistics come from [hoopR / sportsdataverse](https://github.com/sportsdataverse/hoopR-nba-data) (CC BY 4.0), sourced from ESPN. This project is not affiliated with ESPN, the NBA or Bet365.
 
 ## License
 
