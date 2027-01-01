@@ -5,6 +5,8 @@ All notable changes are documented here. Format based on [Keep a Changelog](http
 ## [Unreleased]
 
 ### Added
+- Tables for teams, games, players and player game stats, with a re-runnable hoopR ingest command.
+- Hosted Supabase setup recorded in ADR-0005.
 - GitHub Actions CI: backend (ruff, Alembic migrations, pytest against a Postgres service) and frontend (lint, build) jobs.
 - Dependabot weekly updates for GitHub Actions, npm, and uv, with minor and patch updates grouped.
 - Project workflow: issue templates, PR template, labels/milestones script.

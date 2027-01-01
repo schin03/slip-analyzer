@@ -16,5 +16,7 @@ Then open http://127.0.0.1:8000/health and http://127.0.0.1:8000/docs.
 - `app/main.py`: builds the FastAPI app
 - `app/config.py`: settings from environment variables / `.env`
 - `app/api/`: HTTP routes
+- `app/db.py`: database engine and table models
+- `app/data/`: stats ingestion (`uv run python -m app.data.ingest`)
 - `app/providers/`: odds data behind the `OddsProvider` interface (mock for now)
 - `tests/`: pytest tests
