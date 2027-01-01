@@ -18,6 +18,8 @@ class MarketType(StrEnum):
 class Side(StrEnum):
     OVER = "over"
     UNDER = "under"
+    HOME = "home"
+    AWAY = "away"
 
 
 class SourceMeta(BaseModel):
