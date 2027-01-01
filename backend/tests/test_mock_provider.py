@@ -4,8 +4,8 @@ from datetime import UTC, datetime
 import pytest
 from pydantic import ValidationError
 
-from backend.app.providers.base import GameNotFoundError, MarketType, OutcomeOdds, Side
-from backend.app.providers.mock import MockOddsProvider
+from app.providers.base import GameNotFoundError, MarketType, OutcomeOdds, Side
+from app.providers.mock import MockOddsProvider
 
 FIXED_NOW = datetime(2026, 11, 7, 12, 0, tzinfo=UTC)
 
@@ -28,7 +28,19 @@ def test_game_odds_have_over_under_for_all_lines():
     for o in result.odds:
         assert o.decimal_odds > 1.0
         pairs.setdefault((o.market, o.player_name, o.line), set()).add(o.side)
-    assert all(sides == {Side.OVER, Side.UNDER} for sides in pairs.values())
+    for (market, _, _), sides in pairs.items():
+        if market == MarketType.GAME_ML:
+            assert sides == {Side.HOME, Side.AWAY}
+        else:
+            assert sides == {Side.OVER, Side.UNDER}
+
+
+@pytest.mark.parametrize("game_id", ["mock-game-1", "mock-game-2"])
+def test_each_game_has_one_home_and_one_away_moneyline(game_id):
+    result = asyncio.run(make_provider().get_game_odds(game_id))
+    moneylines = [o for o in result.odds if o.market == MarketType.GAME_ML]
+    assert sorted(o.side for o in moneylines) == [Side.AWAY, Side.HOME]
+    assert all(o.line is None and o.player_name is None for o in moneylines)
 
 
 def test_game_odds_cover_requested_prop_types():

@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
-from backend.app.providers.base import (
+from app.providers.base import (
     Game,
     GameList,
     GameNotFoundError,
@@ -24,12 +24,12 @@ _LINES: list[tuple[str, MarketType, str | None, float | None, float, float]] = [
     ("mock-game-1", MarketType.PLAYER_THREES, "Alex Rivera", 3.5, 2.10, 1.74),
     ("mock-game-1", MarketType.PLAYER_PRA, "Jordan Blake", 38.5, 1.91, 1.91),
     ("mock-game-1", MarketType.GAME_TOTAL, None, 224.5, 1.91, 1.91),
-    ("mock-game-1", MarketType.GAME_ML, "UBC", None, 1.91, 1.91),
+    ("mock-game-1", MarketType.GAME_ML, None, None, 1.91, 1.91),
     ("mock-game-2", MarketType.PLAYER_POINTS, "Casey Lindqvist", 28.5, 1.95, 1.87),
     ("mock-game-2", MarketType.PLAYER_REBOUNDS, "Taylor Nguyen", 11.5, 1.83, 2.00),
     ("mock-game-2", MarketType.PLAYER_ASSISTS, "Casey Lindqvist", 5.5, 1.87, 1.95),
     ("mock-game-2", MarketType.GAME_TOTAL, None, 231.5, 1.91, 1.91),
-    ("mock-game-1", MarketType.GAME_ML, "BCIT", None, 1.91, 1.91),
+    ("mock-game-2", MarketType.GAME_ML, None, None, 1.91, 1.91),
 ]
 
 
@@ -70,10 +70,15 @@ class MockOddsProvider(OddsProvider):
         if game_id not in {e.id for e in self._games()}:
             raise GameNotFoundError(game_id)
         odds: list[OutcomeOdds] = []
-        for game, market, player, line, over, under in _LINES:
+        for game, market, player, line, first_price, second_price in _LINES:
             if game != game_id:
                 continue
-            for side, price in ((Side.OVER, over), (Side.UNDER, under)):
+            # Moneylines are priced as home/away; every other market is over/under.
+            if market == MarketType.GAME_ML:
+                sides = (Side.HOME, Side.AWAY)
+            else:
+                sides = (Side.OVER, Side.UNDER)
+            for side, price in zip(sides, (first_price, second_price), strict=True):
                 odds.append(
                     OutcomeOdds(
                         game_id=game,
