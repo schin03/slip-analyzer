@@ -3,7 +3,7 @@
 
 An open-source, **analysis and education** tool for exploring NBA player props and game lines. It surfaces statistical "leans" with transparent, human-readable reasoning, and shows how pairing two picks changes payout, probability, and risk.
 
-> **Status:** Sprint 0 (project skeleton): backend, mock odds provider, database baseline, frontend skeleton, and CI are done; data sources are chosen; stats ingestion and a first points model are next. No product features yet. See [`docs/sprints/`](docs/sprints/) and the [GitHub Project board](../../projects).
+> **Status:** the backend, database, stats ingestion, frontend skeleton and CI are done. A first points model is next. No product features yet. See the [GitHub Project board](../../projects).
 ## Disclaimer (please read)
 
 - This project is for **informational and educational purposes only**. It is **not gambling advice**.
@@ -12,13 +12,13 @@ An open-source, **analysis and education** tool for exploring NBA player props a
 - **No outcome is guaranteed.** Estimated probabilities are model outputs, not certainties, and sportsbook markets are hard to beat.
 - You must be of legal gambling age in your jurisdiction to bet. If gambling is causing harm, please contact a local support service.
 
-## Planned stack
+## Stack
 
 | Layer | Choice | Why |
 |---|---|---|
 | Frontend | Vite + React + TypeScript + Tailwind | Simple, fast; skills transfer to React Native later |
 | Backend | Python 3.12 + FastAPI | Typed, auto-generated OpenAPI docs |
-| Database | PostgreSQL (Docker locally) | Good for time-series odds snapshots; auth-ready later |
+| Database | PostgreSQL | Same database locally (Docker) and hosted (Supabase) |
 | Odds data | Bet365 lines typed in by the user | No free, licensed Bet365 feed was found |
 | Player stats | hoopR season files (ESPN-sourced) | Free and updated during the season |
 | Analytics | Transparent statistical projection | ML only if it beats this baseline |
@@ -56,9 +56,23 @@ docker compose up -d
 cd backend
 uv sync
 uv run alembic upgrade head
+uv run python -m app.data.ingest   # load player stats; safe to re-run
 uv run pytest
 uv run uvicorn app.main:app --reload   # http://127.0.0.1:8000/docs
 ```
+### Hosted database (Supabase)
+
+`backend/.env` stays pointed at local Docker. The hosted database holds the real data and is used only when you set `DATABASE_URL` for one PowerShell session (see [ADR-0005](docs/adr/0005-database-and-migrations.md)):
+
+```powershell
+cd backend
+$env:DATABASE_URL = Read-Host "Database URL"   # admin for migrations, slip_app for ingest
+uv run alembic upgrade head                    # or: uv run python -m app.data.ingest
+Remove-Item Env:DATABASE_URL
+```
+
+Do not run `pytest` while `DATABASE_URL` points at Supabase, and never commit connection strings.
+
 Frontend (run from the `frontend/` folder, with the backend running):
 
 ```powershell

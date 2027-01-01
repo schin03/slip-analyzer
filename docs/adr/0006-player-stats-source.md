@@ -1,7 +1,7 @@
 # ADR-0006: Player stats data source
 
 - **Status:** Accepted
-- **Date:** 2026-12-31
+- **Date:** 2026-12-31, updated 2027-01-01
 
 ## Context
 The model needs past and current-season player game logs. The data must be free (a project constraint) and reliable.
@@ -25,7 +25,9 @@ No duplicate player-game rows were found. Individual stat lines were not compare
 
 ## Rules for ingestion
 - File URL: `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_player_boxscores/player_box_{season}.parquet`, where `season` is the year the season ends.
-- Keep only the 30 NBA teams. All-star and exhibition rows are marked as regular season (`season_type` 2).
+- Games, including upcoming ones, come from the schedule files: `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_schedules/nba_schedule_{season}.parquet`.
+- Skip rows with no `athlete_id`. The 2026 file has 33 anonymous Chicago rows filled with zeros, a likely cause of the score differences above.
+- Keep only the 30 NBA teams (ids 1-30). All-star and exhibition rows are marked as regular season (`season_type` 2).
 - `season_type`: 2 = regular season, 3 = playoffs, 5 = play-in.
 - `did_not_play` rows have empty stats. Some rows marked as played also have empty or zero minutes.
 - Each season file is under 1 MB, so the current season can be downloaded again in full and upserted on (`game_id`, `athlete_id`).
