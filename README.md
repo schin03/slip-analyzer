@@ -39,6 +39,15 @@ The backend never exposes a raw provider feed; it serves derived analysis only. 
 
 Prerequisites: Git, [uv](https://docs.astral.sh/uv/), Python 3.12 (uv can install it), Node.js LTS, Docker Desktop (runs the local PostgreSQL database).
 
+Environment files (run once from the repository root; `Copy-Item` overwrites an existing `.env`):
+
+```powershell
+Copy-Item .env.example .env                  # database settings for Docker Compose
+Copy-Item backend/.env.example backend/.env  # backend settings
+```
+
+Set `POSTGRES_PASSWORD` in `.env`, then uncomment `DATABASE_URL` in `backend/.env`. Its password and port must match `POSTGRES_PASSWORD` and `POSTGRES_PORT` in `.env`.
+
 Backend (see [`backend/README.md`](backend/README.md)):
 
 ```powershell
