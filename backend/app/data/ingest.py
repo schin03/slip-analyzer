@@ -104,7 +104,12 @@ def upsert(session: Session, tables: dict[type, list[dict]]) -> None:
             for column in model.__table__.columns
             if column.name not in keys
         }
-        session.execute(statement.on_conflict_do_update(index_elements=keys, set_=updates), rows)
+        session.execute(
+            statement.on_conflict_do_update(index_elements=keys, set_=updates),
+            rows,
+            # Without this, rows with NULLs are split into many batches: slow on a hosted database.
+            execution_options={"render_nulls": True},
+        )
 
 
 def main(seasons: list[int]) -> None:
