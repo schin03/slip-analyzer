@@ -20,7 +20,11 @@ def get_engine() -> Engine:
         raise RuntimeError(
             "DATABASE_URL is not set. Copy backend/.env.example to backend/.env and fill it in."
         )
-    return create_engine(settings.database_url.get_secret_value(), pool_pre_ping=True)
+    return create_engine(
+        settings.database_url.get_secret_value(),
+        pool_pre_ping=True,
+        connect_args={"connect_timeout": 5},
+    )
 
 
 def get_session() -> Iterator[Session]:

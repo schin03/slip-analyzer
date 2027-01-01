@@ -3,11 +3,10 @@
 All notable changes are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
-- GitHub Actions CI: backend (ruff, Alembic migrations, pytest against a Postgres service) and frontend (lint, build) jobs.
-- Dependabot weekly updates for GitHub Actions, npm, and uv, with minor and patch updates grouped.
-
 
 ### Added
+- GitHub Actions CI: backend (ruff, Alembic migrations, pytest against a Postgres service) and frontend (lint, build) jobs.
+- Dependabot weekly updates for GitHub Actions, npm, and uv, with minor and patch updates grouped.
 - Project workflow: issue templates, PR template, labels/milestones script.
 - Architecture decision records ADR-0001 to ADR-0004.
 - README with disclaimers and planned stack.
@@ -18,4 +17,5 @@ All notable changes are documented here. Format based on [Keep a Changelog](http
 - Backend status chip that calls `GET /health` using the `VITE_API_URL` setting.
 
 ### Fixed
+- Database connection attempts now time out after 5 seconds instead of hanging.
 - `frontend/src/lib/api.ts` was silently ignored by a `lib/` rule in `.gitignore` and never committed; it is now tracked.
