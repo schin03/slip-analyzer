@@ -22,7 +22,8 @@ reproducible local setup and versioned schema changes.
   tests, so `backend/.env` points at the local database.
 - **Only Postgres is used.** The Data API is off, and the frontend never connects to Supabase.
 - **Two logins.** `postgres` (admin) runs migrations only. The app and ingest use `slip_app`,
-  which can select, insert and update, but cannot delete or change tables.
+  which can select, insert and update, but cannot change tables,
+  and can delete only from `suggestions`.
 - **Connection:** session pooler, port 5432, `sslmode=verify-full`, with the Supabase CA
   certificate in `%APPDATA%\postgresql\root.crt`.
 - **Limits:** 500 MB, the project pauses after a week without activity, and there are no

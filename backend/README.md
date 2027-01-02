@@ -22,6 +22,6 @@ Then open http://127.0.0.1:8000/health and http://127.0.0.1:8000/docs.
   add `--tune` to search the settings again). Results: [docs/backtest.md](../docs/backtest.md)
 - `app/data/daily.py`: the daily job (`uv run python -m app.data.daily`): ingest, then save
   today's suggestions. Scheduled by `.github/workflows/daily.yml`, which needs the
-  `DATABASE_URL` repository secret.
+  `DATABASE_URL`, `MIGRATION_DATABASE_URL` and `SUPABASE_CA_CERT` repository secrets.
 - `app/providers/`: odds data behind the `OddsProvider` interface (mock for now)
 - `tests/`: pytest tests

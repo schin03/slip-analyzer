@@ -37,6 +37,14 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('game_id', 'player_id', 'stat')
     )
     # ### end Alembic commands ###
+    # The app login cannot delete (ADR-0005), but the daily job replaces suggestions.
+    op.execute("""
+        DO $$ BEGIN
+            IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'slip_app') THEN
+                GRANT SELECT, INSERT, UPDATE, DELETE ON suggestions TO slip_app;
+            END IF;
+        END $$
+    """)
 
 
 def downgrade() -> None:

@@ -18,7 +18,9 @@ jobs:
       run:
         working-directory: backend
     env:
-      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }} # slip_app login
+      MIGRATION_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }} # postgres login
+      SUPABASE_CA_CERT: ${{ secrets.SUPABASE_CA_CERT }}
     steps:
       - uses: actions/checkout@v6
 
@@ -31,6 +33,8 @@ jobs:
       - name: Run the daily job
         if: env.DATABASE_URL != ''
         run: |
+          mkdir -p ~/.postgresql
+          echo "$SUPABASE_CA_CERT" > ~/.postgresql/root.crt
           uv sync --locked --no-dev
-          uv run --no-dev alembic upgrade head
+          DATABASE_URL="$MIGRATION_DATABASE_URL" uv run --no-dev alembic upgrade head
           uv run --no-dev python -m app.data.daily
