@@ -16,3 +16,30 @@ export async function fetchHealth(signal?: AbortSignal): Promise<HealthResponse>
     }
     return (await res.json()) as HealthResponse
 }
+
+export type Pick = {
+    player_id: number
+    player: string
+    game: string
+    stat: string
+    side: 'over' | 'under'
+    line: number
+    probability: number
+    min_odds: number
+    nearby: { line: number; min_odds: number }[]
+}
+
+export type PicksResponse = {
+    date: string
+    generated_at: string | null
+    picks: Pick[]
+    parlays: { legs: Pick[]; probability: number; min_odds: number }[]
+}
+
+export async function fetchPicks(signal?: AbortSignal): Promise<PicksResponse> {
+    const res = await fetch(apiUrl('/picks/today'), { signal })
+    if (!res.ok) {
+        throw new Error(`Backend responded with HTTP ${res.status}`)
+    }
+    return (await res.json()) as PicksResponse
+}

@@ -22,6 +22,8 @@ from app.analytics.model import (
     SINGLE_ODDS,
     Params,
     chances,
+    half_line,
+    median_line,
     min_odds,
     project,
     variance,
@@ -59,6 +61,7 @@ def load(session: Session) -> list:
             Game.game_date,
             Game.id.label("game_id"),
             PlayerGameStats.player_id,
+            PlayerGameStats.team_id,
             Player.position,
             PlayerGameStats.minutes,
             PlayerGameStats.points,
@@ -163,10 +166,6 @@ def tune(cases: list[Case]) -> Params:
     return replace(best, var_linear=round(linear, 4), var_square=round(square, 5))
 
 
-def half_line(value: float) -> float:
-    return math.floor(value) + 0.5
-
-
 def stand_in_lines(case: Case) -> set[float]:
     """No historical lines exist, so set them around the last 10 games, not around the model."""
     recent = statistics.fmean(stat for _, stat in case.history[case.seen - 10 : case.seen])
@@ -200,8 +199,7 @@ def selected_picks(rows: list[tuple[Case, float]], params: Params) -> None:
     """
     every, days = [], defaultdict(list)
     for case, mean in rows:
-        recent = [stat for _, stat in case.history[case.seen - 10 : case.seen]]
-        line = half_line(statistics.median(recent))
+        line = median_line(case.history[: case.seen])
         over = chances(mean, variance(mean, params), line)[0]
         p, hit = max((over, case.actual > line), (1 - over, case.actual < line))
         every.append((p, hit))

@@ -4,6 +4,7 @@ Pure functions: the caller passes only games played before the one being predict
 """
 
 import math
+import statistics
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -63,6 +64,15 @@ def min_odds(probability: float) -> float | None:
     if probability - MIN_EDGE <= 0:
         return None
     return 1 / (probability - MIN_EDGE)
+
+
+def half_line(value: float) -> float:
+    return math.floor(value) + 0.5
+
+
+def median_line(history: Sequence[tuple[float, float]]) -> float:
+    """Stand-in for a book's line: the median of the last 10 games, on a half point."""
+    return half_line(statistics.median(stat for _, stat in history[-10:]))
 
 
 def chances(mean: float, var: float, line: float) -> tuple[float, float]:

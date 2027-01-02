@@ -4,7 +4,7 @@ from collections.abc import Iterator
 from datetime import date, datetime
 from functools import lru_cache
 
-from sqlalchemy import DateTime, Engine, ForeignKey, create_engine
+from sqlalchemy import JSON, DateTime, Engine, ForeignKey, create_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
 from app.config import get_settings
@@ -61,6 +61,23 @@ class PlayerGameStats(Base):
     rebounds: Mapped[int | None]
     assists: Mapped[int | None]
     threes: Mapped[int | None]
+
+
+class Suggestion(Base):
+    """One suggested single. Rows of started games are kept, for grading later."""
+
+    __tablename__ = "suggestions"
+
+    game_id: Mapped[int] = mapped_column(ForeignKey("games.id"), primary_key=True)
+    player_id: Mapped[int] = mapped_column(ForeignKey("players.id"), primary_key=True)
+    stat: Mapped[str] = mapped_column(primary_key=True)
+    side: Mapped[str]  # over or under
+    line: Mapped[float]
+    projection: Mapped[float]
+    probability: Mapped[float]
+    min_odds: Mapped[float]
+    nearby: Mapped[list[dict]] = mapped_column(JSON)  # [{line, min_odds}] for the same side
+    generated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 @lru_cache

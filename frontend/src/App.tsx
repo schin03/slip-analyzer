@@ -1,6 +1,7 @@
 import Footer from './components/Footer'
 import Header from './components/Header'
 import BackendStatus from './components/BackendStatus'
+import Picks from './components/Picks'
 
 export default function App() {
     return (
@@ -8,8 +9,7 @@ export default function App() {
             <Header />
             <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
                 <BackendStatus/>
-                <h2 className="text-xl font-semibold">Top Picks</h2>
-                <p className="mt-2 text-zinc-400">Picks will appear here once data is connected.</p>
+                <Picks />
             </main>
             <Footer />
         </div>

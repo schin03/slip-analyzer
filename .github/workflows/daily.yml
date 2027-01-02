@@ -1,0 +1,36 @@
+name: Daily picks
+
+on:
+  schedule:
+    - cron: "0 15 * * *" # 10-11am US Eastern
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-picks
+
+jobs:
+  picks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Check for the database secret
+        if: env.DATABASE_URL == ''
+        run: echo "::warning::DATABASE_URL secret is not set, so no picks were made."
+
+      - name: Run the daily job
+        if: env.DATABASE_URL != ''
+        run: |
+          uv sync --locked --no-dev
+          uv run --no-dev alembic upgrade head
+          uv run --no-dev python -m app.data.daily
